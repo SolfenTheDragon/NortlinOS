@@ -45,7 +45,8 @@ self-hosted audiobook and podcast server.
 
 ## Requirements
 
-- A watch running **Wear OS 4 or newer**, for example a Pixel Watch 2 or Galaxy Watch 6 or later.
+- A watch running **Wear OS 3 or newer**, for example a Pixel Watch or Galaxy Watch 4 or later.
+  Wear OS 3 watches (Android 11 to 12L) need the separate `-wear3` APK, see [Install](#install).
 - An **Audiobookshelf server** the watch can reach, on your home network or the internet.
   Version 2.26 or newer is recommended; NortlinOS is tested with 2.38.
 - **Bluetooth headphones**, recommended. The watch speaker works too, if your watch has one.
@@ -61,6 +62,10 @@ NortlinOS isn't on the Play Store yet, so you install it from a file with a comp
    - **`NortlinOS-x.y.z-insecure.apk`**: also connects to `http://` addresses and servers with
      self-signed certificates. Your password and listening are not protected from anyone else
      on the network, so only use it on a network you trust.
+
+   On a **Wear OS 3** watch, download the same file with `-wear3` in its name
+   (`NortlinOS-x.y.z-wear3.apk` or `NortlinOS-x.y.z-wear3-insecure.apk`). Not sure which Wear OS
+   version you have? Open **Settings → System → About → Versions**.
 2. On the watch, turn on **Developer options**: go to **Settings → System → About** and tap
    **Build number** seven times.
 3. In **Developer options**, turn on **ADB debugging** and **Debug over Wi-Fi** (on some watches
@@ -273,8 +278,15 @@ NortlinOS is a Kotlin and Jetpack Compose for Wear OS app built with Gradle:
 
 ```bash
 ./gradlew test             # unit tests
-./gradlew assembleDebug    # debug APK in app/build/outputs/apk/debug
+./gradlew assembleModernDebug   # Wear OS 4+ debug APK in app/build/outputs/apk/modern/debug
+./gradlew assembleLegacyDebug   # Wear OS 3 debug APK in app/build/outputs/apk/legacy/debug
 ```
+
+**Watch generations.** `app/build.gradle.kts` defines two product flavors from one codebase:
+`modern` (minSdk 33, Wear OS 4+) and `legacy` (minSdk 30, Wear OS 3). They share the application
+ID, and the `legacy` version code is always lower so Google Play serves each watch the right
+build. Code that needs a newer API level must be guarded with `Build.VERSION.SDK_INT`, or placed
+in `src/modern` with a `src/legacy` counterpart.
 
 **HTTP and self-signed servers.** The `nortlinos.allowInsecureServers` switch in
 `gradle.properties` controls whether the app accepts `http://` addresses and untrusted

@@ -14,13 +14,15 @@ android {
         // Matches the namespace and a domain we control. Changing this after a Play upload is
         // impossible, and it is also what scopes user data, so it is fixed here deliberately.
         applicationId = "com.nortlinos.wearos"
-        minSdk = 33
+        // Floor shared by every flavor; the "modern" flavor raises it, see productFlavors below.
+        minSdk = 30
         // Wear OS 6 is API 36. Google asks Wear apps to target it before uploading to Play; the
         // target-36 behavior changes (batched tile enter/leave events, granular health
         // permissions) touch nothing this app uses.
         targetSdk = 36
         // Overridable by the release workflow (-PversionCode=... -PversionName=...) so a tagged
         // CI build stamps the real release number without changing the local-dev default.
+        // Each flavor derives its own code from this base, see productFlavors below.
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = project.findProperty("versionName") as String? ?: "1.0"
 
@@ -31,6 +33,25 @@ android {
             (project.findProperty("nortlinos.allowInsecureServers") as String?)?.toBoolean() ?: false
         buildConfigField("boolean", "ALLOW_INSECURE_SERVERS", allowInsecure.toString())
         manifestPlaceholders["usesCleartextTraffic"] = allowInsecure.toString()
+    }
+
+    flavorDimensions += "wearGen"
+    // One codebase, two APKs sharing an applicationId. Google Play serves the highest versionCode
+    // whose minSdk the watch satisfies, so "modern" must always carry the higher code. Wear OS 3
+    // is API 30, Wear OS 4 is API 33.
+    productFlavors {
+        create("legacy") {
+            dimension = "wearGen"
+            minSdk = 30
+            versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
+                ?.let { it * 10 + 1 } ?: 1
+        }
+        create("modern") {
+            dimension = "wearGen"
+            minSdk = 33
+            versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
+                ?.let { it * 10 + 2 } ?: 2
+        }
     }
 
     signingConfigs {

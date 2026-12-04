@@ -1,6 +1,6 @@
 // Generates the app's Baseline Profile on a connected watch or Wear emulator (API 33+):
-//   ./gradlew :app:generateBaselineProfile
-// The result lands in app/src/release/generated/baselineProfiles/ and is committed.
+//   ./gradlew :app:generateModernReleaseBaselineProfile
+// The result lands in app/src/modernRelease/generated/baselineProfiles/ and is committed.
 plugins {
     id("com.android.test")
     id("androidx.baselineprofile")
@@ -11,7 +11,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        minSdk = 33
+        minSdk = 30
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -19,6 +19,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Must mirror the app's flavors so the test variants can pair with the app variants.
+    flavorDimensions += "wearGen"
+    productFlavors {
+        create("legacy") { dimension = "wearGen"; minSdk = 30 }
+        create("modern") { dimension = "wearGen"; minSdk = 33 }
     }
 
     targetProjectPath = ":app"
