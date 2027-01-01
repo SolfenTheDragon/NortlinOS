@@ -1166,8 +1166,12 @@ class ProgressSyncEngine @Inject constructor(
                     val response = podcastId?.let {
                         scopedApi.updatePodcastEpisodeProgress(it, local.itemId, update)
                     } ?: scopedApi.updateProgress(local.itemId, update)
+                    if (ProgressPushPolicy.isItemRefusal(response.code())) {
+                        // Left dirty, so it is sent if the item becomes available again.
+                        continue
+                    }
                     if (!response.isSuccessful) {
-                        if (response.code() == 401 || response.code() == 403) {
+                        if (response.code() == 401) {
                             sessionRepository.recoverFromUnauthorized(activeServerUrl, activeServer.token)
                         }
                         throw HttpException(response)
@@ -1317,6 +1321,17 @@ object ProgressConflictResolver {
         else -> ProgressSyncAction.NONE
     }
 
+}
+
+/** Tells a refusal of one item's progress apart from a failure of the whole sync. */
+internal object ProgressPushPolicy {
+    /**
+     * Audiobookshelf 2.38+ answers `403` when the user may not access the item, `404` when the
+     * item or episode is gone and `400` when the episode moved to another show. None of them
+     * concern the session (that is always `401`), so they must not stop the other items, or the
+     * listening sessions, from syncing.
+     */
+    fun isItemRefusal(httpCode: Int): Boolean = httpCode == 400 || httpCode == 403 || httpCode == 404
 }
 
 object ServerIdentity {
