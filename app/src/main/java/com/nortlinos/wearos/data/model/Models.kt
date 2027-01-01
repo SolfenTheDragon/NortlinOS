@@ -152,15 +152,21 @@ data class LoginResponse(
 data class User(
     val id: String,
     val username: String,
-    /** Legacy non-expiring token; still populated by older servers, deprecated on 2.26+. */
-    val token: String = "",
+    /**
+     * Legacy non-expiring token: the only one before 2.26, deprecated since, and absent from
+     * Audiobookshelf 3.0+ responses. Nullable because Gson leaves omitted keys null.
+     */
+    val token: String? = null,
     /** Short-lived bearer token on Audiobookshelf 2.26+. */
     val accessToken: String? = null,
     /** Long-lived rotating token; only returned to API clients, not browser sessions. */
     val refreshToken: String? = null
 ) {
-    /** The token to authenticate API calls with, preferring the modern short-lived one. */
-    val bearerToken: String get() = accessToken?.takeIf { it.isNotBlank() } ?: token
+    /**
+     * The token to authenticate API calls with, preferring the modern short-lived one. Empty when
+     * the server sent neither.
+     */
+    val bearerToken: String get() = accessToken?.takeIf { it.isNotBlank() } ?: token.orEmpty()
 }
 
 data class DownloadedBook(

@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Payloads shaped like the Audiobookshelf 2.26–2.38 auth, session and `/api/me` responses. */
+/** Payloads shaped like the Audiobookshelf 2.26–3.0 auth, session and `/api/me` responses. */
 class ModernEndpointParsingTest {
     private val gson = Gson()
 
@@ -19,6 +19,23 @@ class ModernEndpointParsingTest {
         val user = gson.fromJson(json, LoginResponse::class.java).user
         assertEquals("acc", user.bearerToken)
         assertEquals("ref", user.refreshToken)
+    }
+
+    @Test
+    fun version3LoginHasNoLegacyToken() {
+        val json = """
+            {"user":{"id":"u1","username":"me","refreshToken":"ref","accessToken":"acc"},
+            "userDefaultLibraryId":"lib1","serverSettings":{}}
+        """
+        val user = gson.fromJson(json, LoginResponse::class.java).user
+        assertEquals("acc", user.bearerToken)
+        assertEquals("ref", user.refreshToken)
+    }
+
+    @Test
+    fun loginWithoutAnyTokenYieldsEmptyBearerToken() {
+        val json = """{"user":{"id":"u1","username":"me"}}"""
+        assertEquals("", gson.fromJson(json, LoginResponse::class.java).user.bearerToken)
     }
 
     @Test

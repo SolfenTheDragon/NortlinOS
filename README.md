@@ -48,7 +48,7 @@ self-hosted audiobook and podcast server.
 - A watch running **Wear OS 3 or newer**, for example a Pixel Watch or Galaxy Watch 4 or later.
   Wear OS 3 watches (Android 11 to 12L) need the separate `-wear3` APK, see [Install](#install).
 - An **Audiobookshelf server** the watch can reach, on your home network or the internet.
-  Version 2.26 or newer is recommended; NortlinOS is tested with 2.38.
+  Version 2.26 or newer is recommended; version 3 is supported.
 - **Bluetooth headphones**, recommended. The watch speaker works too, if your watch has one.
 
 ## Install
@@ -339,7 +339,6 @@ Planned improvements. These aren't in the app yet.
 - **Multiple servers or accounts**, with quick switching.
 - **Listening stats in your server's time zone**, so late-night listening lands on the right day.
 - **Listening stats available offline**, even after the app restarts.
-- **Support for Audiobookshelf version 3** when it's released.
 
 ### Availability and quality
 
